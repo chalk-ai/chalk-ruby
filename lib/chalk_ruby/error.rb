@@ -1,5 +1,5 @@
 module ChalkRuby
-  ENGINE_STARTUP_HINT = 'The Chalk engine may be starting up after inactivity. Retry your query with exponential backoff for up to 2 minutes.'.freeze
+  ENGINE_STARTUP_HINT = 'The query engine is temporarily unavailable. It may be scaling back up after a period of inactivity. Retry your query in a few seconds.'.freeze
 
   def self.query_gateway_error?(message)
     prefix = message.to_s.byteslice(0, 512).b.downcase
