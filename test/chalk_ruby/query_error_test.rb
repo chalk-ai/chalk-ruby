@@ -6,8 +6,8 @@ class QueryErrorTest < Minitest::Test
   def test_http_query_errors
     [
       [503, 'v1/query/online', 'NO HEALTHY UPSTREAM', ChalkRuby::ENGINE_STARTUP_HINT],
-      [503, 'v1/query/online', '{"message":"Older hint","detail":"Older hint"}', 'Older hint'],
-      [503, 'v1/query/online', '{"message":"New hint","status":503}', 'New hint'],
+      [503, 'v1/query/online', 'proxy: upstream connect error', ChalkRuby::ENGINE_STARTUP_HINT],
+      [503, 'v1/query/online', '{"description":"busy","message":"unrelated"}', 'busy'],
       [502, 'v1/query/online', 'no healthy upstream', 'no healthy upstream'],
       [503, 'v1/upload', 'no healthy upstream', 'no healthy upstream']
     ].each do |status, path, body, expected|
