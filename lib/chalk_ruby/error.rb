@@ -1,4 +1,11 @@
 module ChalkRuby
+  ENGINE_STARTUP_HINT = 'This query engine is scaling up from zero. Please retry in a moment.'.freeze
+
+  def self.query_gateway_error?(message)
+    prefix = message.to_s.byteslice(0, 512).b.downcase
+    prefix.include?('no healthy upstream') || prefix.include?('upstream connect error')
+  end
+
   # Base exception class for errors thrown by the ChalkRuby
   # client library. ChalkError will be raised by any
   # network operation if ChalkRuby.init() has not been called.

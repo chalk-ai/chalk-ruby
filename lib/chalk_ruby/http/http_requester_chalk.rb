@@ -41,6 +41,10 @@ module ChalkRuby
           rescue MultiJson::ParseError
             message = response.error
           ensure
+            if response.status.to_i == 503 && path == 'v1/query/online' && !headers[:'X-Chalk-Branch-Id'] &&
+               ChalkRuby.query_gateway_error?(response.error)
+              message = ENGINE_STARTUP_HINT
+            end
             raise ChalkHttpError.new(
               code: response.status,
               message: message

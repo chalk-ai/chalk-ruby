@@ -206,6 +206,11 @@ module ChalkRuby
         errors: response.errors,
         meta: response.response_meta
       }
+    rescue GRPC::Unavailable => e
+      raise if e.is_a?(Grpc::AuthFailure)
+      raise unless context&.branch_id.to_s.empty? && ChalkRuby.query_gateway_error?(e.details)
+
+      raise GRPC::Unavailable.new(ENGINE_STARTUP_HINT, e.metadata)
     end
 
     def query(
@@ -245,6 +250,11 @@ module ChalkRuby
       else
         query_service.online_query(r, deadline: Time.now + timeout)
       end
+    rescue GRPC::Unavailable => e
+      raise if e.is_a?(Grpc::AuthFailure)
+      raise unless branch.to_s.empty? && ChalkRuby.query_gateway_error?(e.details)
+
+      raise GRPC::Unavailable.new(ENGINE_STARTUP_HINT, e.metadata)
     end
 
     def get_token
