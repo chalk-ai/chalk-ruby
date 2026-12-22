@@ -47,6 +47,8 @@ module ChalkRuby
       # following a similar pattern to insert metadata.
     end
 
+    module AuthFailure; end
+
     class ApiServerInterceptor < GRPC::ClientInterceptor
       def initialize()
       end
@@ -54,6 +56,9 @@ module ChalkRuby
       def request_response(request:, call:, method:, metadata:)
         metadata["x-chalk-server"] = "go-api"
         yield
+      rescue GRPC::Unavailable => e
+        e.extend(AuthFailure)
+        raise
       end
 
       # If you're using streaming calls, also consider overriding:

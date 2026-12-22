@@ -23,6 +23,21 @@ class QueryErrorTest < Minitest::Test
     end
   end
 
+  def test_grpc_auth_failure_preserves_original_error
+    original = GRPC::Unavailable.new('no healthy upstream')
+    client = ChalkRuby::GrpcClient.allocate
+    client.define_singleton_method(:red_arrow_available?) { true }
+    client.define_singleton_method(:to_feather) { |_| '' }
+    client.define_singleton_method(:query_service) do
+      api_server_interceptor.request_response(request: nil, call: nil, method: nil, metadata: {}) { raise original }
+    end
+
+    [:query, :query_bulk].each do |method|
+      error = assert_raises(GRPC::Unavailable) { client.public_send(method, input: {}, output: []) }
+      assert_same original, error
+    end
+  end
+
   def test_grpc_unavailable_preserves_metadata
     service = Object.new
     def service.online_query(_request)
