@@ -1,10 +1,9 @@
 module ChalkRuby
-  ENGINE_STARTUP_HINT = 'The query engine is temporarily unavailable. It may be scaling back up after a period of inactivity. Retry your query in a few seconds.'.freeze
+  ENGINE_STARTUP_HINT = 'This query engine is scaling up from zero. Please retry in a moment.'.freeze
 
   def self.query_gateway_error?(message)
     prefix = message.to_s.byteslice(0, 512).b.downcase
-    !prefix.include?(ENGINE_STARTUP_HINT.downcase) &&
-      (prefix.include?('no healthy upstream') || prefix.include?('upstream connect error'))
+    prefix.include?('no healthy upstream') || prefix.include?('upstream connect error')
   end
 
   # Base exception class for errors thrown by the ChalkRuby

@@ -4,8 +4,14 @@ require 'chalk_ruby/http/response'
 
 class QueryErrorTest < Minitest::Test
   def test_http_query_errors
-    [[503, 'v1/query/online', true], [502, 'v1/query/online', false], [503, 'v1/upload', false]].each do |status, path, hint|
-      response = ChalkRuby::Http::Response.new(status: status, error: 'NO HEALTHY UPSTREAM')
+    [
+      [503, 'v1/query/online', 'NO HEALTHY UPSTREAM', ChalkRuby::ENGINE_STARTUP_HINT],
+      [503, 'v1/query/online', '{"message":"Older hint","detail":"Older hint"}', 'Older hint'],
+      [503, 'v1/query/online', '{"message":"New hint","status":503}', 'New hint'],
+      [502, 'v1/query/online', 'no healthy upstream', 'no healthy upstream'],
+      [503, 'v1/upload', 'no healthy upstream', 'no healthy upstream']
+    ].each do |status, path, body, expected|
+      response = ChalkRuby::Http::Response.new(status: status, error: body)
       requester = Object.new
       requester.define_singleton_method(:send_request) { |**| response }
       client = ChalkRuby::Http::HttpRequesterChalk.new(requester: requester)
@@ -13,7 +19,7 @@ class QueryErrorTest < Minitest::Test
         client.send_request(method: :post, host: 'test', path: path, headers: {}, body: nil, timeout: nil, connect_timeout: nil)
       end
       assert_equal status, error.code
-      assert_equal hint, error.message.include?('may be scaling back up')
+      assert_equal expected, error.message
     end
   end
 
@@ -25,7 +31,7 @@ class QueryErrorTest < Minitest::Test
     client = ChalkRuby::GrpcClient.allocate
     client.define_singleton_method(:query_service) { service }
     error = assert_raises(GRPC::Unavailable) { client.query(input: {}, output: []) }
-    assert_includes error.details, 'may be scaling back up'
+    assert_equal ChalkRuby::ENGINE_STARTUP_HINT, error.details
     assert_equal '123', error.metadata['trace']
   end
 end

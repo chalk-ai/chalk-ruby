@@ -209,7 +209,7 @@ module ChalkRuby
     rescue GRPC::Unavailable => e
       raise unless context&.branch_id.to_s.empty? && ChalkRuby.query_gateway_error?(e.details)
 
-      raise GRPC::Unavailable.new("#{ENGINE_STARTUP_HINT} #{e.details}", e.metadata)
+      raise GRPC::Unavailable.new(ENGINE_STARTUP_HINT, e.metadata)
     end
 
     def query(
@@ -252,7 +252,7 @@ module ChalkRuby
     rescue GRPC::Unavailable => e
       raise unless branch.to_s.empty? && ChalkRuby.query_gateway_error?(e.details)
 
-      raise GRPC::Unavailable.new("#{ENGINE_STARTUP_HINT} #{e.details}", e.metadata)
+      raise GRPC::Unavailable.new(ENGINE_STARTUP_HINT, e.metadata)
     end
 
     def get_token
